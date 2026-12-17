@@ -76,23 +76,17 @@ DayPlanner — настольное приложение для планиров
 
 ## Устройство приложения
 
-```mermaid
-flowchart LR
-    D[EventDialog] -->|Event| W[MainWindow]
-    W <--> M[EventModel]
-    M --> V[QListView]
-    M --> T[DayTimelineWidget]
-    W <--> R[EventRepository]
-    R <--> S[(SQLite)]
-    W <--> I[EventImporter]
-    I -->|QThread| R
-    W <--> C[WeatherClient]
-    W <--> G[CityResolver]
-    W <--> N[NewsClient]
-    W --> L[Logger]
-    W <--> Q[QSettings / QSS]
-```
-
+| Класс | Что делает |
+|---|---|
+| `MainWindow` | Ловит нажатия кнопок, открывает диалоги, связывает всё вместе. |
+| `EventDialog` | Форма ввода события: дата, время, описание, категория. Проверяет, что описание не пустое. |
+| `EventModel` | Хранит список событий выбранного дня и сообщает views, что данные изменились. |
+| `DayTimelineWidget` | Рисует шкалу суток и цветные полосы событий. |
+| `EventRepository` | Вся работа с SQLite: открыть базу, создать таблицу, CRUD. |
+| `EventImporter` | Читает JSON в отдельном потоке, чтобы окно не зависало. |
+| `WeatherClient` / `CityResolver` | Погода через Open-Meteo и поиск координат города через Nominatim. |
+| `NewsClient` | Загружает и разбирает RSS Lenta.ru. |
+| `Logger` | Пишет действия и ошибки в `log.txt`. |
 Список событий выбранного дня хранится в `EventModel`. Главное окно координирует действия пользователя, модель отдаёт данные по ролям, а `DayTimelineWidget` рисует их в `paintEvent`. Сохранение в SQLite, экспорт в JSON и импорт в фоне используют одну и ту же структуру `Event`.
 
 ### Сущности и операции CRUD
