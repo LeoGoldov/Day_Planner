@@ -113,5 +113,10 @@
   <ItemGroup>
     <None Include="themes\light.qss" />
     <None Include="themes\dark.qss" />
+    <None Include=".gitignore" />
+    <None Include="README.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="CMakeLists.txt" />
   </ItemGroup>
 </Project>
