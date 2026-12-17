@@ -1,0 +1,75 @@
+QMainWindow { background-color: #1e1e1e; }
+QWidget { font-family: "Segoe UI", Arial, sans-serif; font-size: 16px; color: #e0e0e0; }
+
+QToolBar { background-color: #2d2d2d; border-bottom: 1px solid #444; spacing: 8px; padding: 4px; }
+QToolButton { background: transparent; border: none; padding: 6px 12px; border-radius: 4px; color: #e0e0e0; }
+QToolButton:hover { background-color: #3e3e3e; }
+QToolButton:pressed { background-color: #555; }
+
+QPushButton { background-color: #0e639c; color: white; border: none; padding: 6px 16px; border-radius: 4px; }
+QPushButton:hover { background-color: #1177bb; }
+
+QListView { background-color: #252526; border: 1px solid #3f3f46; border-radius: 8px; padding: 5px; }
+QListView::item { padding: 8px; border-radius: 4px; }
+QListView::item:hover { background-color: #37373d; }
+QListView::item:selected { background-color: #094771; color: white; }
+
+QComboBox, QLineEdit { background-color: #3c3c3c; border: 1px solid #555; border-radius: 4px; padding: 4px 8px; color: white; }
+QComboBox::drop-down { border: none; }
+QComboBox QAbstractItemView { background-color: #2d2d2d; selection-background-color: #094771; }
+
+QCalendarWidget QWidget { alternate-background-color: #2d2d2d; color: #e0e0e0; }
+QCalendarWidget QAbstractItemView { selection-background-color: #0e639c; selection-color: white; border-radius: 4px; }
+QCalendarWidget QToolButton { color: white; }
+
+QStatusBar { background-color: #007acc; color: white; }
+QProgressBar { border: 1px solid #555; border-radius: 4px; text-align: center; background: #3c3c3c; color: white;}
+QProgressBar::chunk { background-color: #0e639c; border-radius: 3px; }
+
+/* Жесткая настройка календаря */
+QCalendarWidget QTableView {
+    background-color: #2d2d2d;
+    color: #e0e0e0;
+    selection-background-color: #0e639c;
+    selection-color: white;
+    alternate-background-color: #252526;
+}
+QCalendarWidget QWidget#qt_calendar_navigationbar {
+    background-color: #2d2d2d;
+}
+QCalendarWidget QToolButton {
+    background-color: transparent;
+    color: white;
+    border: none;
+}
+QCalendarWidget QMenu {
+    background-color: #2d2d2d;
+    color: white;
+}
+QCalendarWidget QSpinBox {
+    background-color: #3c3c3c;
+    color: white;
+}
+QDialog { background-color: #2d2d2d; color: #e0e0e0; }
+QLabel { color: #e0e0e0; }
+QDateEdit, QTimeEdit, QSpinBox, QTextEdit {
+    background-color: #3c3c3c;
+    color: #ffffff;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+QDateEdit::drop-down, QTimeEdit::drop-down {
+    border: none;
+    background-color: #3c3c3c;
+}
+QMessageBox { background-color: #2d2d2d; }
+QMessageBox QLabel { color: #e0e0e0; }
+QMessageBox QPushButton { background-color: #0e639c; color: white; padding: 6px 16px; border-radius: 4px; }
+QMessageBox QPushButton:hover { background-color: #1177bb; }
+QCalendarWidget QDateEdit { background-color: #3c3c3c; color: white; }
+
+QListWidget { background-color: #252526; color: #e0e0e0; border: 1px solid #3f3f46; border-radius: 8px; padding: 5px; }
+QListWidget::item { padding: 8px; border-radius: 4px; }
+QListWidget::item:hover { background-color: #37373d; }
+QListWidget::item:selected { background-color: #094771; color: white; }

@@ -1,0 +1,43 @@
+QMainWindow { background-color: #f0f2f5; }
+QWidget { font-family: "Segoe UI", Arial, sans-serif; font-size: 16px; }
+
+QToolBar { background-color: #ffffff; border-bottom: 1px solid #dcdcdc; spacing: 8px; padding: 4px; }
+QToolButton { background: transparent; border: none; padding: 6px 12px; border-radius: 4px; color: #333; }
+QToolButton:hover { background-color: #e4e6eb; }
+QToolButton:pressed { background-color: #d0d2d6; }
+
+QPushButton { background-color: #0078D7; color: white; border: none; padding: 6px 16px; border-radius: 4px; }
+QPushButton:hover { background-color: #106ebe; }
+QPushButton:pressed { background-color: #005a9e; }
+
+QListView { background-color: #ffffff; border: 1px solid #dcdcdc; border-radius: 8px; padding: 5px; }
+QListView::item { padding: 8px; border-radius: 4px; }
+QListView::item:hover { background-color: #f3f4f6; }
+QListView::item:selected { background-color: #cce8ff; color: #000; }
+
+QComboBox, QLineEdit { background-color: #ffffff; border: 1px solid #ccc; border-radius: 4px; padding: 4px 8px; }
+QComboBox::drop-down { border: none; }
+
+QCalendarWidget QWidget { alternate-background-color: #f9f9f9; }
+QCalendarWidget QAbstractItemView { selection-background-color: #0078D7; selection-color: white; border-radius: 4px; }
+
+QStatusBar { background-color: #e4e6eb; color: #333; }
+QProgressBar { border: 1px solid #ccc; border-radius: 4px; text-align: center; background: white; }
+QProgressBar::chunk { background-color: #0078D7; border-radius: 3px; }
+
+QDialog { background-color: #f0f2f5; color: #222; }
+QLabel { color: #222; }
+QDateEdit, QTimeEdit, QSpinBox, QTextEdit {
+    background-color: #ffffff;
+    color: #222;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+QMessageBox { background-color: #f0f2f5; }
+QMessageBox QLabel { color: #222; }
+
+QListWidget { background-color: #ffffff; color: #222; border: 1px solid #dcdcdc; border-radius: 8px; padding: 5px; }
+QListWidget::item { padding: 8px; border-radius: 4px; }
+QListWidget::item:hover { background-color: #f3f4f6; }
+QListWidget::item:selected { background-color: #cce8ff; color: #000; }

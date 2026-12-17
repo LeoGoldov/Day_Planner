@@ -1,0 +1,91 @@
+﻿#include "models/eventmodel.h"
+#include "core/eventrepository.h"
+
+EventModel::EventModel(EventRepository* repo, QObject* parent)
+    : QAbstractListModel(parent), m_repo(repo), m_filterDate(QDate::currentDate()) {}
+
+int EventModel::rowCount(const QModelIndex& parent) const {
+    return parent.isValid() ? 0 : m_events.size();
+}
+
+QVariant EventModel::data(const QModelIndex& index, int role) const {
+    if (!index.isValid() || index.row() >= m_events.size()) return {};
+    const Event& e = m_events.at(index.row());
+    if (role == Qt::DisplayRole)
+        return QString("%1  %2  [%3]").arg(e.time.toString("HH:mm"), e.description, e.category);
+    return {};
+}
+
+void EventModel::reload() {
+    beginResetModel();
+    m_events.clear();
+    QVector<Event> all = m_repo->loadAll();
+    for (const Event& e : all) {
+        if (e.date == m_filterDate) {
+            m_events.append(e);
+        }
+    }
+    endResetModel();
+}
+
+void EventModel::setFilterDate(const QDate& date) {
+    m_filterDate = date;
+    reload();
+}
+
+bool EventModel::addEvent(Event& e) {
+    if (e.date.isNull()) e.date = m_filterDate;
+    if (!m_repo->insert(e)) return false;
+
+    if (e.date == m_filterDate) {
+        const int row = m_events.size();
+        beginInsertRows(QModelIndex(), row, row);
+        m_events.append(e);
+        endInsertRows();
+    }
+    return true;
+}
+
+bool EventModel::updateEvent(int row, const Event& e) {
+    if (row < 0 || row >= m_events.size()) return false;
+    if (!m_repo->update(e)) return false;
+
+    // Если дату изменили на другой день — удаляем из текущего списка
+    if (e.date != m_filterDate) {
+        beginRemoveRows(QModelIndex(), row, row);
+        m_events.removeAt(row);
+        endRemoveRows();
+    }
+    else {
+        m_events[row] = e;
+        emit dataChanged(index(row), index(row));
+    }
+    return true;
+}
+
+bool EventModel::removeEvent(int row) {
+    if (row < 0 || row >= m_events.size()) return false;
+    if (!m_repo->remove(m_events[row].id)) return false;
+
+    beginRemoveRows(QModelIndex(), row, row);
+    m_events.removeAt(row);
+    endRemoveRows();
+    return true;
+}
+
+Event EventModel::eventAt(int row) const {
+    return (row >= 0 && row < m_events.size()) ? m_events.at(row) : Event{};
+}
+
+QList<QDate> EventModel::getDatesWithEvents() const {
+    QList<QDate> dates;
+    // Достаем все события из БД, чтобы знать даты для ВСЕХ дней, 
+    // а не только для выбранного (m_events содержит только выбранный день)
+    QVector<Event> all = m_repo->loadAll();
+    for (const Event& e : all) {
+        if (!dates.contains(e.date)) {
+            dates.append(e.date);
+        }
+    }
+    return dates;
+}
