@@ -398,3 +398,5 @@ void MainWindow::closeEvent(QCloseEvent* event) {
     settings.setValue("geometry", saveGeometry());
     QMainWindow::closeEvent(event);
 }
+
+//ыввывывыввццв
