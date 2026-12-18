@@ -1,4 +1,7 @@
-﻿#pragma once
+﻿// cityresolver.h
+// Геокодер Nominatim: превращает название города в координаты (lat, lon).
+// Испускает resolved(lat, lon, name) или errorOccurred.
+#pragma once
 #include <QObject>
 #include <QNetworkAccessManager>
 

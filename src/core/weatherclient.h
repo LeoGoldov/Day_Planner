@@ -1,4 +1,7 @@
-﻿#pragma once
+﻿// weatherclient.h
+// Асинхронный HTTP-клиент погоды (Open-Meteo).
+// Получает координаты, парсит JSON, испускает weatherReady/errorOccurred.
+#pragma once
 #include <QObject>
 #include <QNetworkAccessManager>
 

@@ -1,4 +1,7 @@
-﻿#pragma once
+﻿// eventrepository.h
+// Слой хранения SQLite: открытие БД, создание схемы, CRUD событий.
+// Единственное место, где приложение напрямую работает с QSqlDatabase.
+#pragma once
 #include <QSqlDatabase>
 #include <QVector>
 #include "core/event.h"

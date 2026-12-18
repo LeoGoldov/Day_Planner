@@ -1,4 +1,7 @@
-﻿#pragma once
+﻿// eventmodel.h
+// Модель списка событий (QAbstractListModel) для QListView и DayTimelineWidget.
+// Фильтрует события по дате, тексту и категории; синхронизирует CRUD с БД.
+#pragma once
 #include <QAbstractListModel>
 #include <QVector>
 #include <QDate>

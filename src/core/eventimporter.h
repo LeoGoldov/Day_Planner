@@ -1,4 +1,7 @@
-﻿#pragma once
+﻿// eventimporter.h
+// Фоновый импорт JSON в отдельном потоке (QThread + moveToThread).
+// Испускает прогресс и завершение; поддерживает потокобезопасную отмену.
+#pragma once
 #include <QObject>
 #include <QString>
 #include <atomic>

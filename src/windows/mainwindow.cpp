@@ -228,10 +228,21 @@ void MainWindow::setupUi() {
         m_view->setCurrentIndex(m_model->index(row));
         });
 
-    new QShortcut(QKeySequence::New, this, SLOT(onAdd()));
-    new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_D), this, SLOT(onRemove()));
-    new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_S), this, SLOT(onExportJson()));
-    new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_F), this, [this]() {
+    // === ГОРЯЧИЕ КЛАВИШИ ===
+    auto* scNew = new QShortcut(QKeySequence::New, this);
+    connect(scNew, &QShortcut::activated, this, &MainWindow::onAdd);        // Ctrl+N
+
+    auto* scDel = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_D), this);
+    connect(scDel, &QShortcut::activated, this, &MainWindow::onRemove);     // Ctrl+D
+
+    auto* scEdit = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_E), this);
+    connect(scEdit, &QShortcut::activated, this, &MainWindow::onEdit);      // Ctrl+E
+
+    auto* scSave = new QShortcut(QKeySequence::Save, this);
+    connect(scSave, &QShortcut::activated, this, &MainWindow::onExportJson); // Ctrl+S
+
+    auto* scFind = new QShortcut(QKeySequence::Find, this);
+    connect(scFind, &QShortcut::activated, this, [this]() {                 // Ctrl+F
         m_searchEdit->setFocus();
         m_searchEdit->selectAll();
         });
@@ -398,5 +409,3 @@ void MainWindow::closeEvent(QCloseEvent* event) {
     settings.setValue("geometry", saveGeometry());
     QMainWindow::closeEvent(event);
 }
-
-//ыввы

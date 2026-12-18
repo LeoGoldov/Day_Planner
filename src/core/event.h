@@ -1,4 +1,7 @@
-﻿#pragma once
+﻿// event.h
+// Структура события предметной области: дата, время, описание, категория.
+// Содержит валидацию isValid(), отделена от UI и хранилища.
+#pragma once
 #include <QString>
 #include <QDate>
 #include <QTime>

@@ -1,4 +1,7 @@
-﻿#pragma once
+﻿// mainwindow.h
+// Главное окно приложения: календарь, список, шкала суток, тулбар, меню.
+// Координирует CRUD, темы, настройки, импорт, погоду, новости и логирование.
+#pragma once
 #include <QMainWindow>
 
 class EventModel;

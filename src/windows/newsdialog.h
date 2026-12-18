@@ -1,4 +1,7 @@
-﻿#pragma once
+﻿// newsdialog.h
+// Окно списка новостей Lenta.ru.
+// Отображает заголовки и ссылки, по двойному клику открывает ссылку в браузере.
+#pragma once
 #include <QDialog>
 #include <QList>
 #include <QPair>

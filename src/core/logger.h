@@ -1,4 +1,7 @@
-﻿#pragma once
+﻿// logger.h
+// Простой файловый логгер: запись действий (INFO) и ошибок (ERROR) в log.txt.
+// Файл размещается в QStandardPaths::AppDataLocation.
+#pragma once
 #include <QString>
 
 class Logger {

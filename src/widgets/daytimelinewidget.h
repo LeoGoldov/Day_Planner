@@ -1,4 +1,8 @@
-﻿#pragma once
+﻿// daytimelinewidget.h
+// Кастомный виджет шкалы суток (00:00–23:00) на QPainter.
+// Рисует события полосами по времени, поддерживает клик по полосе и темы.
+
+#pragma once
 #include <QWidget>
 #include "models/eventmodel.h"
 

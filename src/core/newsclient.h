@@ -1,4 +1,7 @@
-﻿#pragma once
+﻿// newsclient.h
+// Клиент RSS-новостей Lenta.ru.
+// Загружает ленту по сети и парсит заголовки/ссылки через QXmlStreamReader.
+#pragma once
 #include <QObject>
 #include <QNetworkAccessManager>
 #include <QList>
