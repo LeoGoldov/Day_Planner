@@ -399,4 +399,4 @@ void MainWindow::closeEvent(QCloseEvent* event) {
     QMainWindow::closeEvent(event);
 }
 
-//ыввыв
+//ыввы
