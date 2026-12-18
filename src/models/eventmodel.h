@@ -2,6 +2,7 @@
 #include <QAbstractListModel>
 #include <QVector>
 #include <QDate>
+#include <QString>
 #include "core/event.h"
 
 class EventRepository;
@@ -19,13 +20,17 @@ public:
     bool updateEvent(int row, const Event& e);
     bool removeEvent(int row);
     Event eventAt(int row) const;
-    void setFilterDate(const QDate& date);
 
-    // ВОТ ОН, ДОЛЖЕН БЫТЬ В PUBLIC:
+    void setFilterDate(const QDate& date);
+    void setFilterText(const QString& text);
+    void setFilterCategory(const QString& category);
+
     QList<QDate> getDatesWithEvents() const;
 
 private:
     EventRepository* m_repo = nullptr;
     QVector<Event> m_events;
     QDate m_filterDate;
+    QString m_filterText;
+    QString m_filterCategory;
 };

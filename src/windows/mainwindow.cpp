@@ -1,5 +1,6 @@
 ﻿#include "windows/mainwindow.h"
 #include "windows/eventdialog.h"
+#include "windows/newsdialog.h"
 #include "models/eventmodel.h"
 #include "core/eventrepository.h"
 #include "core/eventimporter.h"
@@ -8,7 +9,6 @@
 #include "core/newsclient.h"
 #include "core/logger.h"
 #include "widgets/daytimelinewidget.h"
-#include "windows/newsdialog.h"
 
 #include <QStatusBar>
 #include <QListView>
@@ -27,6 +27,11 @@
 #include <QComboBox>
 #include <QLineEdit>
 #include <QLabel>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMenuBar>
+#include <QMenu>
 #include <QDebug>
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
@@ -58,6 +63,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         statusBar()->showMessage(QString("Импортировано: %1").arg(added), 3000);
         m_model->reload();
         updateCalendarHighlights();
+        updateCategoryFilter();
         });
     connect(m_importer, &EventImporter::errorOccurred, this, [this](const QString& err) {
         m_progressBar->setVisible(false);
@@ -134,6 +140,28 @@ void MainWindow::setupUi() {
     m_splitter->setStretchFactor(2, 2);
     setCentralWidget(m_splitter);
 
+    // Меню
+    auto* fileMenu = menuBar()->addMenu("Файл");
+    fileMenu->addAction("Импорт из JSON", this, &MainWindow::onImportJson);
+    fileMenu->addAction("Экспорт в JSON", this, &MainWindow::onExportJson);
+    fileMenu->addSeparator();
+    fileMenu->addAction("Выход", this, &QWidget::close);
+
+    auto* editMenu = menuBar()->addMenu("Правка");
+    editMenu->addAction("Добавить", this, &MainWindow::onAdd);
+    editMenu->addAction("Редактировать", this, &MainWindow::onEdit);
+    editMenu->addAction("Удалить", this, &MainWindow::onRemove);
+
+    auto* viewMenu = menuBar()->addMenu("Вид");
+    viewMenu->addAction("Сменить тему", this, &MainWindow::toggleTheme);
+
+    auto* helpMenu = menuBar()->addMenu("Справка");
+    helpMenu->addAction("О программе", this, [this]() {
+        QMessageBox::about(this, "О программе",
+            "DayPlanner — планировщик дня.\n"
+            "Автор: Жерлицын Лев, 2026.");
+        });
+
     // Календарь
     connect(m_calendar, &QCalendarWidget::selectionChanged, this, [this]() {
         m_model->setFilterDate(m_calendar->selectedDate());
@@ -157,12 +185,27 @@ void MainWindow::setupUi() {
 
     tb->addSeparator();
 
+    // Поиск по описанию
+    m_searchEdit = new QLineEdit(this);
+    m_searchEdit->setPlaceholderText("Поиск...");
+    m_searchEdit->setMaximumWidth(160);
+    tb->addWidget(m_searchEdit);
+
+    // Фильтр по категории
+    m_categoryFilter = new QComboBox(this);
+    m_categoryFilter->setMinimumWidth(140);
+    m_categoryFilter->addItem("Все категории", "");
+    tb->addWidget(m_categoryFilter);
+
+    tb->addSeparator();
+
     tb->addAction("Добавить", this, &MainWindow::onAdd);
     tb->addAction("Редактировать", this, &MainWindow::onEdit);
     tb->addAction("Удалить", this, &MainWindow::onRemove);
     tb->addSeparator();
-    tb->addAction("Сменить тему", this, &MainWindow::toggleTheme);
+    tb->addAction("Экспорт JSON", this, &MainWindow::onExportJson);
     tb->addAction("Импорт из JSON", this, &MainWindow::onImportJson);
+    tb->addAction("Сменить тему", this, &MainWindow::toggleTheme);
     tb->addAction("Новости", this, &MainWindow::onNews);
 
     connect(m_citySearchEdit, &QLineEdit::returnPressed, this, [this]() {
@@ -172,12 +215,26 @@ void MainWindow::setupUi() {
         }
         });
 
+    connect(m_searchEdit, &QLineEdit::textChanged, this, [this](const QString& text) {
+        m_model->setFilterText(text);
+        });
+
+    connect(m_categoryFilter, QOverload<int>::of(&QComboBox::currentIndexChanged),
+        this, [this](int) {
+            m_model->setFilterCategory(m_categoryFilter->currentData().toString());
+        });
+
     connect(m_timeline, &DayTimelineWidget::eventClicked, this, [this](int row) {
         m_view->setCurrentIndex(m_model->index(row));
         });
 
     new QShortcut(QKeySequence::New, this, SLOT(onAdd()));
     new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_D), this, SLOT(onRemove()));
+    new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_S), this, SLOT(onExportJson()));
+    new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_F), this, [this]() {
+        m_searchEdit->setFocus();
+        m_searchEdit->selectAll();
+        });
 
     statusBar()->showMessage("Готово");
 
@@ -192,13 +249,12 @@ void MainWindow::setupUi() {
     setWindowTitle("Планировщик дня");
 
     updateCalendarHighlights();
-    toggleTheme(); // применяем тему при старте
+    updateCategoryFilter();
+    toggleTheme();
 }
 
 void MainWindow::updateWeather() {
     if (!m_calendar || !m_weather) return;
-    // По умолчанию — Москва (55.75, 37.61).
-    // При вводе города через поле ввода геокодер сам вызовет fetchWeather.
     QDate date = m_calendar->selectedDate();
     m_weather->fetchWeather(date, 55.75, 37.61);
 }
@@ -223,6 +279,25 @@ void MainWindow::updateCalendarHighlights() {
     }
 }
 
+void MainWindow::updateCategoryFilter() {
+    if (!m_categoryFilter) return;
+    const QString current = m_categoryFilter->currentData().toString();
+    m_categoryFilter->blockSignals(true);
+    m_categoryFilter->clear();
+    m_categoryFilter->addItem("Все категории", "");
+
+    QSettings settings("DayPlanner", "App");
+    QStringList cats = settings.value(
+        "categories",
+        QStringList{ "Работа", "Личное", "Учёба", "Спорт" }).toStringList();
+    for (const QString& c : cats)
+        m_categoryFilter->addItem(c, c);
+
+    const int idx = m_categoryFilter->findData(current);
+    if (idx >= 0) m_categoryFilter->setCurrentIndex(idx);
+    m_categoryFilter->blockSignals(false);
+}
+
 void MainWindow::onAdd() {
     EventDialog dlg(this);
     if (dlg.exec() == QDialog::Accepted) {
@@ -233,6 +308,7 @@ void MainWindow::onAdd() {
         Logger::log("Добавлено событие: " + e.description);
         m_model->addEvent(e);
         updateCalendarHighlights();
+        updateCategoryFilter();
     }
 }
 
@@ -245,6 +321,7 @@ void MainWindow::onEdit() {
         e.id = m_model->eventAt(idx.row()).id;
         m_model->updateEvent(idx.row(), e);
         updateCalendarHighlights();
+        updateCategoryFilter();
     }
 }
 
@@ -268,6 +345,35 @@ void MainWindow::onImportJson() {
     statusBar()->showMessage("Импорт...");
 
     emit startImportRequest(path);
+}
+
+void MainWindow::onExportJson() {
+    const QString path = QFileDialog::getSaveFileName(
+        this, "Экспорт в JSON", "events.json", "JSON (*.json)");
+    if (path.isEmpty()) return;
+
+    QJsonArray arr;
+    const QVector<Event> all = m_repo->loadAll();
+    for (const Event& e : all) {
+        QJsonObject o;
+        o["date"] = e.date.toString(Qt::ISODate);
+        o["time"] = e.time.toString("HH:mm");
+        o["description"] = e.description;
+        o["category"] = e.category;
+        arr.append(o);
+    }
+
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) {
+        QMessageBox::warning(this, "Экспорт", "Не удалось открыть файл");
+        return;
+    }
+    f.write(QJsonDocument(arr).toJson(QJsonDocument::Indented));
+    f.close();
+
+    Logger::log("Экспортировано событий: " + QString::number(arr.size()));
+    statusBar()->showMessage(
+        QString("Экспортировано: %1").arg(arr.size()), 3000);
 }
 
 void MainWindow::onNews() {

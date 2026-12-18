@@ -16,7 +16,8 @@ class CityResolver;
 class QLineEdit;
 class QLabel;
 class NewsClient;
-
+class QComboBox;
+class QLineEdit;
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
@@ -36,12 +37,13 @@ private slots:
     void toggleTheme();
     void onImportJson();
     void onNews();
+    void onExportJson();
 
 private:
     void setupUi();
     void updateWeather();
     void updateCalendarHighlights(); // <--- ДОБАВИТЬ ВОТ ЭТУ СТРОКУ
-
+    void updateCategoryFilter();
     QLabel* m_weatherLabel = nullptr;
 
     EventRepository* m_repo = nullptr;
@@ -61,4 +63,6 @@ private:
     CityResolver* m_cityResolver = nullptr;
     QLineEdit* m_citySearchEdit = nullptr;
     NewsClient* m_news = nullptr;
+    QLineEdit* m_searchEdit = nullptr;
+    QComboBox* m_categoryFilter = nullptr;
 };

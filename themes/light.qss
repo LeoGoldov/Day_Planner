@@ -41,3 +41,33 @@ QListWidget { background-color: #ffffff; color: #222; border: 1px solid #dcdcdc;
 QListWidget::item { padding: 8px; border-radius: 4px; }
 QListWidget::item:hover { background-color: #f3f4f6; }
 QListWidget::item:selected { background-color: #cce8ff; color: #000; }
+
+QMenuBar {
+    background-color: #ffffff;
+    color: #222;
+    border-bottom: 1px solid #dcdcdc;
+}
+QMenuBar::item {
+    background: transparent;
+    padding: 4px 10px;
+}
+QMenuBar::item:selected {
+    background-color: #e4e6eb;
+}
+QMenu {
+    background-color: #ffffff;
+    color: #222;
+    border: 1px solid #dcdcdc;
+}
+QMenu::item {
+    padding: 5px 24px 5px 12px;
+}
+QMenu::item:selected {
+    background-color: #cce8ff;
+    color: #000;
+}
+QMenu::separator {
+    height: 1px;
+    background: #dcdcdc;
+    margin: 4px 8px;
+}
