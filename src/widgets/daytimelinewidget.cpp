@@ -3,6 +3,18 @@
 #include <QMouseEvent>
 #include <QPaintEvent>
 
+namespace {
+    constexpr int kPad = 12;          // отступ по краям
+    constexpr int kHours = 24;        // часов в сутках
+    constexpr int kLeftMargin = 50;   // место под подписи часов
+    constexpr int kTopMargin = 20;    // верхний отступ
+    constexpr int kBottomMargin = 20; // нижний отступ
+    constexpr int kBarOffset = 5;     // отступ полосы от левой границы
+    constexpr int kBarHeightDelta = 2; // вычитается из высоты полосы
+    constexpr int kAlphaLight = 60;   // прозрачность в светлой теме
+    constexpr int kAlphaDark = 90;    // прозрачность в тёмной теме
+}
+
 DayTimelineWidget::DayTimelineWidget(EventModel* model, QWidget* parent)
     : QWidget(parent), m_model(model) {
     setMinimumSize(300, 400);
